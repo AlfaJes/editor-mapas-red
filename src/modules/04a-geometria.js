@@ -60,8 +60,16 @@ export function netName(ip){
 }
 export function dupSet(){ return new Set(Object.keys(S.DUPI)); }
 S.DUPI={},S.DUPS=new Set();
+export function layerOff(id){
+  if(!id)return false;
+  var L=(S.doc.layers||[]);
+  for(var i=0;i<L.length;i++){ if(L[i].id===id) return !!L[i].off; }
+  return false;
+}
 export function vis(n){
   if(!state.types.has(n.tipo))return false;
+  if(n.layer&&layerOff(n.layer))return false;
+  if(state.hideUnused&&n.unused)return false;
   if(state.nets.size){
     const hit=(state.nets.has('sin')&&!n.nets.length)||n.nets.some(x=>state.nets.has(x));
     if(!hit)return false;

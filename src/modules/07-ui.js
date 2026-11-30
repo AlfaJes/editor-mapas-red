@@ -4,7 +4,7 @@ import { rebuild, save, snap } from './02-modelo.js';
 import { ZBOX, layout, restoreLayout } from './03-layout.js';
 import { C, applyT, fit } from './04a-geometria.js';
 import { render, renderList, v } from './04b-render-mapa.js';
-import { addrRowHTML, disksHTML, nicsHTML, showDetail } from './04c-ficha-formularios.js';
+import { addrRowHTML, disksHTML, escAttr, nicsHTML, showDetail } from './04c-ficha-formularios.js';
 import { addNode, closeModal, createFromModal, undo } from './05-mutaciones.js';
 import { renderNets } from './10a-ruta-revision.js';
 import { t } from './dom.js';
@@ -34,14 +34,8 @@ export function rebuildUI(){
   sr.innerHTML='<option value="">Todas las redes</option>'+
     ['Oficinas','Producción','Servidores','Otra'].map(r=>`<option value="${r}"${state.red===r?' selected':''}>${r}</option>`).join('')+
     `<option value="sin"${state.red==='sin'?' selected':''}>Sin IP asignada</option>`;
-  const LG=document.getElementById('legend');
-  if(LG){
-    renderNets();
-    LG.innerHTML=Object.keys(TYPE).map(k=>
-      `<span class="lg"><input type="color" data-k="${k}" value="${C(k)}" title="${TYPE[k][1]}"><span>${TYPE[k][1]}</span></span>`).join('');
-    LG.querySelectorAll('input[type=color]').forEach(inp=>{
-      inp.oninput=ev=>{S.doc.colors[ev.target.dataset.k]=ev.target.value;save();render();};});
-  }
+  renderNets();
+  renderLegend();
   document.getElementById('total').textContent=S.nodes.length;
   document.getElementById('nEdges').textContent=S.edges.length;
   document.getElementById('nZonas').textContent=ZBOX.length||S.zonas.length;
@@ -53,6 +47,10 @@ document.getElementById('bLabels').onclick=e=>{state.labels=!state.labels;e.targ
 document.getElementById('bIp').onclick=e=>{state.showIp=!state.showIp;e.target.classList.toggle('on',state.showIp);render();};
 document.getElementById('bEdges').onclick=e=>{state.edges=!state.edges;e.target.classList.toggle('on',state.edges);render();};
 document.getElementById('bHull').onclick=e=>{state.hulls=!state.hulls;e.target.classList.toggle('on',state.hulls);render();};
+document.getElementById('bUnused').onclick=e=>{state.hideUnused=!state.hideUnused;
+  e.target.classList.toggle('on',state.hideUnused);
+  try{ localStorage.setItem('nm_unused',state.hideUnused?'1':'0'); }catch(err){}
+  render(); renderList(); renderLegend();};
 document.addEventListener('click',function(ev){
   var t=ev.target;
   if(t&&(t.id==='e_nicadd'||t.id==='m_nicadd')){
@@ -234,3 +232,42 @@ export function syncEmpty(){
     tmr=setTimeout(function(){ try{ fit(); render(); }catch(e){} },180);
   });
 })();
+
+// ---------- leyenda: redes y tipos con contadores ----------
+export function renderLegend(){
+  var LG=document.getElementById('legend'); if(!LG)return;
+  var on=true; try{ on=localStorage.getItem('nm_legend')!=='0'; }catch(e){}
+  var tipos={}; S.nodes.forEach(function(n){ tipos[n.tipo]=(tipos[n.tipo]||0)+1; });
+  var nets=(S.doc.redes||[]).map(function(x){
+    var c=S.nodes.filter(function(n){return n.nets.indexOf(x.n)>=0;}).length;
+    return {n:x.n,col:x.col||'#6ea8ff',c:c};
+  });
+  var otras=S.nodes.filter(function(n){return !n.nets.length;}).length;
+  var h='<div class="lghead"><b>Leyenda</b><button class="lgbtn" id="lgToggle" title="'+(on?'Ocultar':'Mostrar')+'">'+(on?'▾':'▸')+'</button></div>';
+  if(on){
+    h+='<div class="lgbody">';
+    h+='<div class="lgt">Redes · equipos <span class="lgh">(pulsa para filtrar)</span></div><div class="lgg">';
+    h+=nets.map(function(x){return '<span class="lgx'+(state.red===x.n?' on':'')+'" data-red="'+x.n+'"><i style="background:'+x.col+'"></i>'+x.n+' <b>'+(x.c||0)+'</b></span>';}).join('');
+    if(otras)h+='<span class="lgx'+(state.red==='sin'?' on':'')+'" data-red="sin"><i style="background:#64748b"></i>Sin red <b>'+otras+'</b></span>';
+    h+='</div>';
+    h+='<div class="lgt">Tipos de equipo <span class="lgh">(pulsa para ocultar)</span></div><div class="lgg">';
+    h+=Object.keys(tipos).sort(function(a,b){return tipos[b]-tipos[a];}).map(function(k){
+      var on2=state.types.has(k);
+      return '<span class="lgx'+(on2?'':' off')+'" data-tipo="'+k+'" title="Mostrar u ocultar '+escAttr((TYPE[k]||['','?'])[1])+'"><i style="background:'+C(k)+'"></i>'+((TYPE[k]||['','?'])[1])+' <b>'+tipos[k]+'</b></span>';
+    }).join('');
+    h+='</div></div>';
+  }
+  LG.innerHTML=h;
+  var tg=document.getElementById('lgToggle');
+  if(tg)tg.onclick=function(){ try{ localStorage.setItem('nm_legend', on?'0':'1'); }catch(e){} renderLegend(); };
+  LG.querySelectorAll('.lgx[data-red]').forEach(function(el){
+    el.onclick=function(){ var r=el.dataset.red; state.red=(state.red===r?'':r);
+      var sel=document.getElementById('fRed'); if(sel)sel.value=state.red==='sin'?'sin':state.red;
+      render(); renderList(); renderLegend(); };
+  });
+  LG.querySelectorAll('.lgx[data-tipo]').forEach(function(el){
+    el.onclick=function(){ var k=el.dataset.tipo;
+      if(state.types.has(k)){ if(state.types.size===1)return; state.types.delete(k); } else state.types.add(k);
+      rebuildUI(); render(); renderList(); };
+  });
+}

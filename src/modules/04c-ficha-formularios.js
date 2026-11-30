@@ -16,7 +16,7 @@ export function readHTML(n){
     return {id:x,nombre:(S.byId[x]||{}).nombre||'',tipo:(S.byId[x]||{}).tipo,port:p};
   }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   return `<div class="dtitle">${n.nombre}${S.DUPS.has(n.id)?'<span class="badge">IP duplicada</span>':''}</div>
-   <div class="dtype" style="color:${col(n)}">${(TYPE[n.tipo]||['','Equipo'])[1]} · ${n.zona}</div>
+   <div class="dtype" style="color:${col(n)}">${(TYPE[n.tipo]||['','Equipo'])[1]} · ${n.zona}${(function(){var L=(S.doc.layers||[]).filter(function(x){return x.id===n.layer;})[0];return L?' · <span style="color:'+escAttr(L.col||'#8fa8c8')+'">🧩 '+escAttr(L.n||'Capa')+'</span>':'';})()}${n.unused?' <span class="badge2">EN DESUSO</span>':''}</div>
    <dl class="kv">
      <dt>IP</dt><dd class="mono">${n.ip.length?n.ip.map(ip=>{
        const nn=netName(ip);
@@ -507,6 +507,10 @@ export function formHTML(n){
         <div class="fld"><label>RAID</label><select id="e_raid">${['','0','1','5','6','10','JBOD','SHR'].map(function(r){return '<option value="'+r+'"'+((String(n.raid||'')===r)?' selected':'')+'>'+(r===''?'— sin RAID —':(r==='JBOD'||r==='SHR'?r:'RAID '+r))+'</option>';}).join('')}</select></div>
       </div>
       <div class="iphelp">Sirve para <b>servidores y NAS</b>: discos instalados, bahías libres, tipo de RAID y capacidad útil calculada.</div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Capa</label><select id="e_layer"><option value="">— sin capa —</option>${(S.doc.layers||[]).map(function(L){return '<option value="'+escAttr(L.id)+'"'+((n.layer===L.id)?' selected':'')+'>'+escAttr(L.n||'Capa')+'</option>';}).join('')}</select></div>
+      <div class="fld"><label>Estado</label><label class="chk"><input type="checkbox" id="e_unused"${n.unused?' checked':''}> En desuso (no se usa)</label></div>
     </div>
     <div class="fld"><label>Notas</label><textarea id="e_notas" rows="2">${n.notas||''}</textarea></div>
     <div class="acts"><button class="btn on" id="e_save">Guardar cambios</button>

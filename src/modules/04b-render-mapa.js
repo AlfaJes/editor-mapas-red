@@ -84,6 +84,7 @@ export function render(){
     if(state.pending===n.id)cls.push('pend');
     if(state.msel.has(n.id))cls.push('msel');
     if(state.path&&state.path.indexOf(n.id)>=0)cls.push('path');
+    if(n.unused)cls.push('unused');
     const c=col(n);
     const halo=state.sel&&S.adj[state.sel]&&S.adj[state.sel].has(n.id)
       ?`<circle class="halo" cx="${n.x}" cy="${n.y}" r="25"/>`:'';

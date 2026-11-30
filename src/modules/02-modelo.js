@@ -164,6 +164,7 @@ export function normDoc(d){
   d.colors=d.colors||{}; d.estyle=d.estyle||'curvo'; d.zpos=d.zpos||[];
   d.nodes=d.nodes||[]; d.edges=d.edges||[]; d.redes=d.redes||[]; d.racks=d.racks||[];
   d.zparent=d.zparent||{}; d.zonasExtra=d.zonasExtra||[]; d.notes=d.notes||[]; d.arrows=d.arrows||[];
+  d.layers=d.layers||[];
   // discos: los campos antiguos (bahias / raid 'RAID 5') pasan al modelo nuevo
   d.nodes.forEach(function(n){
     if(!n||typeof n!=='object')return;

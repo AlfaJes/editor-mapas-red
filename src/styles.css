@@ -553,3 +553,35 @@ header{grid-column:1/-1;display:flex;flex-direction:column;gap:0;padding:0;align
 .dk-mm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-ok{color:#7ae0a0}.st-fallo{color:#ff8b8b;font-weight:700}.st-repuesto{color:#ffd166}
 @media(max-width:1000px){.dl1{grid-template-columns:64px 1fr 76px 20px}}
+
+/* equipo en desuso: atenuado */
+.node.unused{opacity:.42}
+.node.unused .nb{stroke-dasharray:4 3}
+.badge2{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#3a2b12;color:#ffcc66;font-size:9.5px;letter-spacing:.06em;vertical-align:middle}
+.chk{display:flex;align-items:center;gap:6px;padding:6px 0;font-size:12px;color:#cfe0f6}
+.chk input{width:auto}
+
+/* leyenda nueva: cabecera + bloques */
+.legend{padding:8px 10px;max-width:290px;font-size:11px;line-height:1.5}
+.lghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.lghead b{font-size:10px;letter-spacing:.12em;color:#8fa8c8;font-weight:700}
+.lgbtn{background:none;border:none;color:#8fa8c8;font-size:11px;cursor:pointer;padding:0 2px}
+.lgbtn:hover{color:#dbe9ff}
+.lgbody{max-height:44vh;overflow:auto}
+.lgt{margin:6px 0 3px;font-size:9.5px;letter-spacing:.1em;color:#6f88a8;text-transform:uppercase}
+.lgh{color:#4d6484;letter-spacing:0;text-transform:none;font-size:9px}
+.lgg{display:flex;flex-wrap:wrap;gap:4px}
+.lgx{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;
+  background:#101d30;border:1px solid #1e3049;cursor:pointer;color:#c3d6ee;white-space:nowrap}
+.lgx:hover{border-color:#2f4a6d}
+.lgx.on{border-color:#4f8cff;background:#132540;color:#eaf3ff}
+.lgx.off{opacity:.42}
+.lgx b{color:#7d93b3;font-weight:600;font-size:10px}
+.lgx i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* capas */
+.lrow2{display:grid;grid-template-columns:26px 1fr 30px 34px 26px;gap:6px;align-items:center;
+  padding:6px 4px;border-bottom:1px solid #16243a}
+.lrow2 .lcol{width:26px;height:24px;padding:0;border:1px solid #26374f;border-radius:5px;background:none}
+.lrow2 .lnm{background:#0c1626;border:1px solid #26374f;border-radius:6px;color:#dbe9ff;font:inherit;font-size:12px;padding:4px 7px}
+.lcnt{text-align:center;color:#7d93b3;font-size:11px}

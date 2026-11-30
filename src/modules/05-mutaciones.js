@@ -31,6 +31,8 @@ export function saveEdit(id){
   const dks=disksRead('e_disks'); if(dks.length)n.disks=dks; else delete n.disks;
   const _bays=g('e_bays'); if(_bays)n.bays=_bays; else delete n.bays;
   const _raid=g('e_raid'); if(_raid)n.raid=_raid; else delete n.raid;
+  const _ly=g('e_layer'); if(_ly)n.layer=_ly; else delete n.layer;
+  const _un=document.getElementById('e_unused'); if(_un&&_un.checked)n.unused=true; else delete n.unused;
   save(); rebuild(); rebuildUI();
   try{ ensureZoneBoxes(); }catch(e){}
   if(S.nodes.some(x=>x.zona&&x.zona!=='Sin zona'&&!ZBOX.find(b=>b.z===x.zona)))layout();

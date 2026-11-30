@@ -16,7 +16,7 @@ export const FRESH=JSON.parse(JSON.stringify(DATA));
 S.doc, S.nodes=[], S.edges=[], S.byId={}, S.adj={}, S.zonas=[], S.hist=[];
 export const state={rackMode:'armario',editing:null,q:'',types:new Set(Object.keys(TYPE)),zona:'',red:'',labels:true,edges:true,hulls:true,showIp:true,
   sel:null,edit:false,linkMode:false,pending:null,view:'mapa',msel:new Set(),
-  nets:new Set(),colorBy:'tipo',grid:true,snap:true,path:null,pathA:null,pathMode:false,elab:true,lockZones:false,rackOnly:true};
+  nets:new Set(),colorBy:'tipo',grid:true,snap:true,path:null,pathA:null,pathMode:false,elab:true,lockZones:false,rackOnly:true,hideUnused:false};
 
 // ---------- copias de seguridad automáticas ----------
 export function bakKey(){ return 'nm_bak_'+S.PROJ.cur; }

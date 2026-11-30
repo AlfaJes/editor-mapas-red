@@ -59,6 +59,7 @@
     <button class="btn sm tog on" id="bHull">Cajas</button>
     <button class="btn sm tog on" id="bGrid">Rejilla</button>
     <button class="btn sm tog" id="bLock" title="Bloquea la posición de las secciones: al arrastrarlas se desplaza el mapa">🔒 Fijar secciones</button>
+    <button class="btn sm tog" id="bUnused" title="Ocultar los equipos marcados como en desuso">🧟 En desuso</button>
     <button class="btn sm" id="bEdge" title="Forma de los cables">Curvo</button>
     <span class="gsep"></span>
     <span class="glabel">Paneles</span>
@@ -66,6 +67,7 @@
     <button class="btn sm" id="bRack" title="Vista de rack por puertos">🗄 Rack</button>
     <button class="btn sm" id="bZonas" title="Crear, renombrar y borrar secciones">🗂 Secciones</button>
     <button class="btn sm" id="bNets2" title="Crear redes y elegir sus colores">🌐 Redes</button>
+    <button class="btn sm" id="bCapas" title="Capas: agrupa equipos y muéstralos u ocúltalos">🧩 Capas</button>
     <button class="btn sm" id="bPath" title="Calcular ruta entre dos equipos">🧭 Ruta</button>
     <button class="btn sm" id="bCheck" title="Avisos de configuración">⚠ Revisión</button>
     <button class="btn sm" id="bPing" title="Comprobar si todos los equipos se ven entre sí">🩺 Ping</button>
@@ -248,6 +250,21 @@
   </div>
   <div id="zlist" style="max-height:50vh;overflow:auto;margin-top:10px"></div>
   <div class="macts"><button class="btn" id="z_close">Cerrar</button></div>
+</div></div>
+<div id="lmodal" class="modal"><div class="mbox">
+  <h3>🧩 Capas del mapa</h3>
+  <div class="hintbox">Una capa agrupa equipos para mostrarlos u ocultarlos de golpe (por ejemplo <b>Planta baja</b>, <b>Planta 1</b>, <b>Invasión / solo lectura</b>). Se asigna la capa a cada equipo desde su ficha.</div>
+  <div style="display:flex;gap:6px;margin-top:10px">
+    <input id="lnueva" placeholder="Nombre de la capa (p. ej. PLANTA 1)"
+      style="flex:1;background:#0c1626;border:1px solid #26374f;border-radius:7px;color:#dbe9ff;font:inherit;font-size:12px;padding:6px 8px">
+    <button class="btn on" id="ladd">＋ Crear</button>
+  </div>
+  <div id="llist" style="max-height:46vh;overflow:auto;margin-top:10px"></div>
+  <div class="macts">
+    <button class="btn sm" id="lall">Ver todas</button>
+    <button class="btn sm" id="lnone">Ocultar todas</button>
+    <button class="btn" id="l_close">Cerrar</button>
+  </div>
 </div></div>
 <div id="modal" class="modal"><div class="mbox">
   <h3>Nuevo equipo</h3>
