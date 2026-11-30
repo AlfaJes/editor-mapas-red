@@ -175,7 +175,8 @@ export function portGrid(n){
   for(let p=1;p<=N;p++){
     const it=items.find(x=>x.port===p);
     if(it){const d=S.byId[it.other];
-      cells+=`<div class="pcell on" data-id="${d.id}" data-sel="${n.id}|${d.id}" data-port="${p}" title="P${p} · ${escAttr(d.nombre)} — pulsa para ver la conexión">${p}<span class="d" style="background:${col(d)}"></span></div>`;}
+      const cc=cabColor(it.e)||col(d);
+      cells+=`<div class="pcell on" data-id="${d.id}" data-sel="${n.id}|${d.id}" data-port="${p}" title="P${p} · ${escAttr(d.nombre)} — pulsa para ver la conexión">${p}<span class="d" style="background:${cc}"></span></div>`;}
     else cells+=`<div class="pcell">${p}</div>`;
   }
   const rows=items.slice().sort((a,b)=>a.port-b.port).map(it=>{
