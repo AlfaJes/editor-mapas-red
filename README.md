@@ -22,9 +22,17 @@ Editor de mapas de red en **un único archivo HTML**, sin dependencias ni instal
 
 ![Conexión de un puerto del patch panel](docs/img/patch-panel.png)
 
-**Ficha del equipo** — IPs en varias redes, MAC, modelo, puertos con su estado y la lista de enlaces.
+**Ficha del equipo** — IPs en varias redes, MAC, modelo, puertos con el color de su cable y la lista de enlaces.
 
 ![Ficha del equipo con puertos y enlaces](docs/img/ficha-equipo.png)
+
+**Datos de la conexión** — al pulsar un cable: puertos, red, categoría, color, trazado y el detalle de **Desde / Hasta** con IPs, dominios y MAC de cada extremo.
+
+![Panel de la conexión con los datos de cada extremo](docs/img/conexion.png)
+
+**Móvil** — la misma app en el teléfono: cajón de herramientas, ficha como hoja inferior y gestos de arrastre y pellizco.
+
+<img src="docs/img/movil.png" alt="Editor en el móvil" width="300">
 
 ## Qué incluye
 
