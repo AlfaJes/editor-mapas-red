@@ -29,7 +29,7 @@ export function render(){
     const pw=Math.round(b.z.length*7.6+24);
     return `<rect class="hull${S.doc.zparent&&S.doc.zparent[b.z]?' sub':''}" data-zona="${b.z}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14"/>
     <rect class="hull-pill" data-zona="${b.z}" x="${b.x+11}" y="${b.y+8}" width="${pw}" height="21" rx="10"/>
-    <text class="hull-l" data-zona="${b.z}" x="${b.x+23}" y="${b.y+23}">${b.z}</text>
+    <text class="hull-l" data-zona="${b.z}" x="${b.x+23}" y="${b.y+23}">${((S.doc.zlock||[]).indexOf(b.z)>=0||state.lockZones)?'\ud83d\udd12 ':''}${b.z}</text>
     <rect class="zh" data-zona="${b.z}" x="${b.x+b.w-10}" y="${b.y+b.h-10}" width="15" height="15" rx="3"/>`;}).join(''):'';
   G.innerHTML=(state.edges?S.edges.filter(e=>vis(S.byId[e.s])&&vis(S.byId[e.t])).map(e=>{
     const a=S.byId[e.s],b=S.byId[e.t];

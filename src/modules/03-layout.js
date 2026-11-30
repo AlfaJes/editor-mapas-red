@@ -202,3 +202,28 @@ export function restoreLayout(){
     const b=ZBOX.find(x=>x.z===n.zona); if(b){n.nx=b.x+b.w/2; n.ny=b.y+b.h/2;} } });
   return true;
 }
+
+// se asegura de que todas las secciones tienen su caja (para poder moverlas)
+export function ensureZoneBoxes(){
+  var added=false;
+  (S.zonas||[]).forEach(function(z){
+    if(!z)return;
+    if(ZBOX.some(function(b){return b.z===z;}))return;
+    var ns=S.nodes.filter(function(n){return n.zona===z;});
+    var b=null;
+    if(ns.length){
+      var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      ns.forEach(function(n){
+        var x=(typeof n.x==='number')?n.x:(n.nx||0), y=(typeof n.y==='number')?n.y:(n.ny||0);
+        if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+      });
+      b={z:z,x:x0-140,y:Math.max(0,y0-56),w:Math.max(260,(x1-x0)+280),h:Math.max(150,(y1-y0)+170)};
+    } else {
+      var maxY=0; ZBOX.forEach(function(q){ if(q.y+q.h>maxY)maxY=q.y+q.h; });
+      b={z:z,x:40,y:maxY+26,w:340,h:150};
+    }
+    ZBOX.push(b); added=true;
+  });
+  if(added){ try{ S.doc.zpos=JSON.parse(JSON.stringify(ZBOX)); }catch(e){} }
+  return added;
+}

@@ -1,7 +1,7 @@
 import { S } from './00-store.js';
 import { TYPE, state } from './01-base.js';
 import { freePort, hostOf, nextFree, rebuild, save, snap } from './02-modelo.js';
-import { ZBOX, applyTitle, layout, restoreLayout } from './03-layout.js';
+import { ensureZoneBoxes, ZBOX, applyTitle, layout, restoreLayout } from './03-layout.js';
 import { sn } from './04a-geometria.js';
 import { centerOn, render, renderList } from './04b-render-mapa.js';
 import { bindPorts, escAttr, nicsFill, nicsRead, readFields, readPorts, renderMExtra, showDetail } from './04c-ficha-formularios.js';
@@ -29,6 +29,7 @@ export function saveEdit(id){
   const pr=readPorts('e'); if(pr){n.ports=pr;n.puertos=String(pr.length);}
   const nics=nicsRead('e_nics'); if(nics.length)n.nics=nics; else delete n.nics;
   save(); rebuild(); rebuildUI();
+  try{ ensureZoneBoxes(); }catch(e){}
   if(S.nodes.some(x=>x.zona&&x.zona!=='Sin zona'&&!ZBOX.find(b=>b.z===x.zona)))layout();
   render(); renderList(); showDetail();
 }
@@ -91,7 +92,7 @@ export function createFromModal(){
     if(_u0)_rk.items.push({k:'pp',n:n.nombre,u0:_u0,u:1,ppr:24,pt:Math.max(2,parseInt(n.puertos)||24),links:{},nid:n.id});
     save();
   }
-  rebuildUI(); state.sel=n.id; state.esel=null;
+  rebuildUI(); try{ ensureZoneBoxes(); }catch(e){} state.sel=n.id; state.esel=null;
   if(!state.edit){state.edit=true;syncEdit();}
   closeModal(); render(); renderList(); showDetail(); centerOn(S.byId[n.id]);
 }

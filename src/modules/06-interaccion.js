@@ -16,6 +16,19 @@ svg.addEventListener('wheel',e=>{e.preventDefault();
   const k2=Math.max(.25,Math.min(3.5,t.k*(e.deltaY<0?1.12:1/1.12)));
   t.x=mx-(mx-t.x)*(k2/t.k); t.y=my-(my-t.y)*(k2/t.k); t.k=k2; applyT();},{passive:false});
 S.pan=null;S.drag=null;S.zdrag=null;S.zres=null;let bh=null,d0=null;S.dgroup=null;S.suppressClick=false;S.sbox=null;
+
+// aviso rápido junto al cursor
+function hintAt(msg,x,y){
+  try{
+    tip.innerHTML='<b>'+msg+'</b>';
+    tip.style.opacity=1;
+    tip.style.left=Math.min(x+14,window.innerWidth-280)+'px';
+    tip.style.top=(y+14)+'px';
+    clearTimeout(window.__hintT);
+    window.__hintT=setTimeout(function(){ tip.style.opacity=0; },1800);
+  }catch(e){}
+}
+
 svg.addEventListener('mousedown',e=>{
   if(e.shiftKey){
     const r=svg.getBoundingClientRect();
@@ -50,7 +63,7 @@ svg.addEventListener('mousedown',e=>{
   }
   const zd=e.target.dataset&&e.target.dataset.zona;
   if(zd&&e.target.classList.contains('zh')){
-    if(state.lockZones||((S.doc.zlock||[]).indexOf(zd)>=0)){ S.pan={x:e.clientX,y:e.clientY,tx:t.x,ty:t.y}; svg.classList.add('pan'); return; }
+    if(state.lockZones||((S.doc.zlock||[]).indexOf(zd)>=0)){ hintAt('\ud83d\udd12 Sección fija: quita el candado en 🗂 Secciones para moverla',e.clientX,e.clientY); S.pan={x:e.clientX,y:e.clientY,tx:t.x,ty:t.y}; svg.classList.add('pan'); return; }
     const box=ZBOX.find(b=>b.z===zd);
     S.zres={z:zd,sx:e.clientX,sy:e.clientY,w0:box?box.w:220,h0:box?box.h:130};
     svg.classList.add('pan'); return;
@@ -73,7 +86,7 @@ svg.addEventListener('mousedown',e=>{
   }
   const isHull=zd&&(e.target.classList.contains('hull')||e.target.classList.contains('hull-l')||e.target.classList.contains('hull-pill'));
   if(isHull){
-    if(state.lockZones||((S.doc.zlock||[]).indexOf(zd)>=0)){ S.pan={x:e.clientX,y:e.clientY,tx:t.x,ty:t.y}; svg.classList.add('pan'); return; }
+    if(state.lockZones||((S.doc.zlock||[]).indexOf(zd)>=0)){ hintAt('\ud83d\udd12 Sección fija: quita el candado en 🗂 Secciones para moverla',e.clientX,e.clientY); S.pan={x:e.clientX,y:e.clientY,tx:t.x,ty:t.y}; svg.classList.add('pan'); return; }
     const zs=[zd].concat(descZonas(zd));
     S.zdrag={z:zd,sx:e.clientX,sy:e.clientY,moved:false,
       boxes:zs.map(z=>{const b=ZBOX.find(x=>x.z===z);return b?{b,x:b.x,y:b.y}:null;}).filter(Boolean),
