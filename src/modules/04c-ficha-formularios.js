@@ -46,6 +46,7 @@ export function readHTML(n){
         }).join('')+'</div>';
     })()}
    ${(n.tipo==='switch'||n.tipo==='router'||n.tipo==='firewall')?portGrid(n):''}
+   ${diskSummaryHTML(n)}
    <div class="hist"><h4>ENLACES (${nb.length})</h4>
      ${nb.length?nb.map(x=>`<div class="hitem" data-id="${x.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
        <span>${x.nombre}</span>
@@ -500,6 +501,15 @@ export function formHTML(n){
       <button type="button" class="btn mini" id="e_nicadd">＋ Añadir adaptador</button>
       <div class="iphelp">En una <b>máquina virtual</b>: adaptador virtual (bridge, host-only, NAT o VLAN) y en qué host está. En el <b>servidor anfitrión</b>: sus adaptadores físicos y qué VM los usan.</div>
     </div>
+    <div class="fld"><label>Discos y RAID</label>
+      <div class="disks" id="e_disks">${disksHTML(n.disks)}</div>
+      <button type="button" class="btn mini" id="e_dkadd">＋ Añadir disco</button>
+      <div class="row3">
+        <div class="fld"><label>Nº de bahías</label><input id="e_bays" type="number" min="1" max="60" value="${n.bays||''}" placeholder="auto"></div>
+        <div class="fld"><label>RAID</label><select id="e_raid">${['','0','1','5','6','10','JBOD','SHR'].map(function(r){return '<option value="'+r+'"'+((String(n.raid||'')===r)?' selected':'')+'>'+(r===''?'— sin RAID —':(r==='JBOD'||r==='SHR'?r:'RAID '+r))+'</option>';}).join('')}</select></div>
+      </div>
+      <div class="iphelp">Sirve para <b>servidores y NAS</b>: discos instalados, bahías libres, tipo de RAID y capacidad útil calculada.</div>
+    </div>
     <div class="fld"><label>Notas</label><textarea id="e_notas" rows="2">${n.notas||''}</textarea></div>
     <div class="acts"><button class="btn on" id="e_save">Guardar cambios</button>
       <button class="btn danger" id="e_del">Eliminar</button></div>
@@ -743,4 +753,91 @@ export function showDetail(){
       d.insertBefore(_cb,d.firstChild);
     }
   }catch(_){}
+}
+
+// ---------- discos y RAID (servidores y NAS) ----------
+export const RAIDS=['','0','1','5','6','10','JBOD','SHR'];
+export const DTIPOS=['HDD','SSD','NVMe','SAS','eMMC'];
+export const DSTATS=['ok','repuesto','fallo'];
+function dRowHTML(d){
+  d=d||{};
+  var t=DTIPOS.indexOf(d.t)>=0?d.t:'HDD';
+  var st=DSTATS.indexOf(d.st)>=0?d.st:'ok';
+  return '<div class="drow">'+
+    '<div class="dl1">'+
+      '<select class="dk-t">'+DTIPOS.map(function(x){return '<option'+(x===t?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'+
+      '<input class="dk-cap" placeholder="4 TB" value="'+escAttr(d.cap||'')+'">'+
+      '<select class="dk-st">'+DSTATS.map(function(x){return '<option'+(x===st?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'+
+      '<button type="button" class="x dk-del" title="Quitar disco">\u2715</button>'+
+    '</div>'+
+    '<input class="dk-m" placeholder="modelo / nº de serie" value="'+escAttr(d.m||'')+'">'+
+  '</div>';
+}
+export function disksHTML(list){
+  list=(list&&list.length)?list:[{t:'HDD',cap:'',st:'ok',m:''}];
+  return list.map(dRowHTML).join('');
+}
+export function disksRead(boxId){
+  var box=document.getElementById(boxId); if(!box)return [];
+  return [].map.call(box.querySelectorAll('.drow'),function(r){
+    function v(c){var e=r.querySelector(c);return e?String(e.value||'').trim():'';}
+    var o={t:v('.dk-t')||'HDD',cap:v('.dk-cap'),st:v('.dk-st')||'ok',m:v('.dk-m')};
+    return (o.cap||o.m)?o:null;
+  }).filter(Boolean);
+}
+// "4 TB" / "500 GB" / "2tb" -> GB
+export function capGB(c){
+  var m=String(c||'').replace(',','.').match(/([0-9]+(?:\.[0-9]+)?)\s*(TB|GB|MB|T|G|M)?/i);
+  if(!m)return 0;
+  var v=parseFloat(m[1]); var u=(m[2]||'').toUpperCase();
+  if(u==='TB'||u==='T')return v*1024;
+  if(u==='MB'||u==='M')return v/1024;
+  if(u==='GB'||u==='G')return v;
+  return v;
+}
+export function fmtGB(g){
+  if(!g)return '—';
+  if(g>=1024){ var t=g/1024; return (Math.round(t*10)/10).toString().replace('.',',')+' TB'; }
+  return Math.round(g)+' GB';
+}
+// capacidad util segun el RAID
+export function raidUsable(disks,raid,bays){
+  var ds=(disks||[]).filter(function(d){return d.st!=='repuesto';});
+  var n=ds.length; if(!n)return 0;
+  var sizes=ds.map(function(d){return capGB(d.cap);}).filter(function(x){return x>0;});
+  if(!sizes.length)return 0;
+  var min=Math.min.apply(null,sizes);
+  var tot=sizes.reduce(function(a,b){return a+b;},0);
+  var r=String(raid||'');
+  if(r==='1')return min;
+  if(r==='5')return n>1?min*(n-1):tot;
+  if(r==='6')return n>2?min*(n-2):tot;
+  if(r==='10')return n>1?min*Math.floor(n/2):tot;
+  if(r==='SHR')return n>1?min*(n-1):tot;
+  return tot; // '', 0, JBOD
+}
+export function diskSummaryHTML(n){
+  var ds=(n&&n.disks)||[];
+  var raid=(n&&n.raid)||'';
+  if(!ds.length&&!raid)return '';
+  var bays=parseInt(n.bays,10)||ds.length;
+  var raw=ds.reduce(function(a,d){return a+capGB(d.cap);},0);
+  var use=raidUsable(ds,raid,bays);
+  var tipos={}; ds.forEach(function(d){ tipos[d.t]=(tipos[d.t]||0)+1; });
+  var tdesc=Object.keys(tipos).map(function(t){return tipos[t]+'× '+t;}).join(' + ');
+  var fallos=ds.filter(function(d){return d.st==='fallo';}).length;
+  var rep=ds.filter(function(d){return d.st==='repuesto';}).length;
+  var h='<div class="hist"><h4>DISCOS Y ALMACENAMIENTO</h4>'+
+    '<div class="diskbox">'+
+      '<div class="dline"><b>'+ds.length+'</b> disco'+(ds.length===1?'':'s')+' de <b>'+bays+'</b> bahía'+(bays===1?'':'s')+(tdesc?' · '+tdesc:'')+'</div>'+
+      '<div class="dline">RAID: <b>'+(raid||'sin RAID')+'</b>'+(use?' · útil <b>'+fmtGB(use)+'</b>':'')+(raw?' de '+fmtGB(raw)+' brutos':'')+'</div>'+
+      (fallos?'<div class="dline bad">⚠ '+fallos+' disco'+(fallos===1?'':'s')+' con fallo</div>':'')+
+      (rep?'<div class="dline">'+rep+' de repuesto (no cuentan para el RAID)</div>':'')+
+      (ds.length?ds.map(function(d,i){
+        return '<div class="drowv"><span class="dk-n">'+(i+1)+'</span><span>'+escAttr(d.t||'')+'</span>'+
+          '<span>'+escAttr(d.cap||'—')+'</span><span class="st-'+escAttr(d.st||'ok')+'">'+escAttr(d.st||'ok')+'</span>'+
+          '<span class="dk-mm">'+escAttr(d.m||'')+'</span></div>';
+      }).join(''):'')+
+    '</div></div>';
+  return h;
 }

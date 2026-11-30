@@ -4,7 +4,7 @@ import { freePort, hostOf, nextFree, rebuild, save, snap } from './02-modelo.js'
 import { ensureZoneBoxes, ZBOX, applyTitle, layout, restoreLayout } from './03-layout.js';
 import { sn } from './04a-geometria.js';
 import { centerOn, render, renderList } from './04b-render-mapa.js';
-import { bindPorts, escAttr, nicsFill, nicsRead, readFields, readPorts, renderMExtra, showDetail } from './04c-ficha-formularios.js';
+import { bindPorts, disksRead, escAttr, nicsFill, nicsRead, readFields, readPorts, renderMExtra, showDetail } from './04c-ficha-formularios.js';
 import { rebuildUI, syncEdit } from './07-ui.js';
 import { t } from './dom.js';
 // ---------- mutaciones ----------
@@ -28,6 +28,9 @@ export function saveEdit(id){
   const _u=document.getElementById('e_u'); if(_u){ var uv=parseInt(_u.value); if(uv>0)n.u=uv; else delete n.u; }
   const pr=readPorts('e'); if(pr){n.ports=pr;n.puertos=String(pr.length);}
   const nics=nicsRead('e_nics'); if(nics.length)n.nics=nics; else delete n.nics;
+  const dks=disksRead('e_disks'); if(dks.length)n.disks=dks; else delete n.disks;
+  const _bays=g('e_bays'); if(_bays)n.bays=_bays; else delete n.bays;
+  const _raid=g('e_raid'); if(_raid)n.raid=_raid; else delete n.raid;
   save(); rebuild(); rebuildUI();
   try{ ensureZoneBoxes(); }catch(e){}
   if(S.nodes.some(x=>x.zona&&x.zona!=='Sin zona'&&!ZBOX.find(b=>b.z===x.zona)))layout();

@@ -4,7 +4,7 @@ import { rebuild, save, snap } from './02-modelo.js';
 import { ZBOX, layout, restoreLayout } from './03-layout.js';
 import { C, applyT, fit } from './04a-geometria.js';
 import { render, renderList, v } from './04b-render-mapa.js';
-import { addrRowHTML, nicsHTML, showDetail } from './04c-ficha-formularios.js';
+import { addrRowHTML, disksHTML, nicsHTML, showDetail } from './04c-ficha-formularios.js';
 import { addNode, closeModal, createFromModal, undo } from './05-mutaciones.js';
 import { renderNets } from './10a-ruta-revision.js';
 import { t } from './dom.js';
@@ -58,6 +58,16 @@ document.addEventListener('click',function(ev){
   if(t&&(t.id==='e_nicadd'||t.id==='m_nicadd')){
     var box=document.getElementById(t.id==='e_nicadd'?'e_nics':'m_nics');
     if(box){ var d=document.createElement('div'); d.innerHTML=nicsHTML([{k:'virtual',m:'bridge'}]); box.appendChild(d.firstChild); }
+    return;
+  }
+  if(t&&(t.id==='e_dkadd')){
+    var dbox=document.getElementById('e_disks');
+    if(dbox){ var dd=document.createElement('div'); dd.innerHTML=disksHTML([{t:'HDD',cap:'',st:'ok',m:''}]); dbox.appendChild(dd.firstChild); }
+    return;
+  }
+  if(t&&t.classList&&t.classList.contains('dk-del')){
+    var drow=t.closest('.drow'); var dbx=drow&&drow.parentNode;
+    if(drow&&dbx){ drow.remove(); if(!dbx.querySelector('.drow')) dbx.innerHTML=disksHTML([]); }
     return;
   }
   if(t&&t.classList&&t.classList.contains('nc-del')){
