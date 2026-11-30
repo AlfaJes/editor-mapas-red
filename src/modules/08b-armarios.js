@@ -141,6 +141,27 @@ function portStrip(px1,px2,y,h,id){
   return s;
 }
 
+
+// tira de bahias de disco dentro del equipo del armario
+const DKCOL={HDD:'#3f7fd6',SSD:'#35c07a',NVMe:'#8b5cf6',SAS:'#e0a13a',eMMC:'#6b8fb8'};
+function diskStrip(x0,x1,y,hh,n){
+  var dk=(n.disks||[]).filter(Boolean);
+  var bays=Math.max(parseInt(n.bays,10)||0,dk.length);
+  if(!bays)return '';
+  bays=Math.min(bays,10);
+  var s='<g class="dkstrip">';
+  for(var i=0;i<bays;i++){
+    var d=dk[i]||null;
+    var x=(x0+i*7).toFixed(1);
+    var col=d?(d.st==='fallo'?'#ff5a6a':(d.st==='repuesto'?'#ffd166':(DKCOL[d.t]||'#4f8cff'))):null;
+    var tip='Bahía '+(i+1)+(d?(' · '+d.t+' '+d.cap+(d.m?' · '+d.m:'')+' · '+d.st):' · libre');
+    s+='<rect x="'+x+'" y="'+y.toFixed(1)+'" width="5" height="'+hh.toFixed(1)+'" rx="1.5" fill="'+(col||'#0b1626')+'" stroke="'+(col||'#26374f')+'"'+(d&&d.st==='repuesto'?' stroke-dasharray="2 1.5"':'')+'>'+
+       '<title>'+escAttr(tip)+'</title></rect>';
+  }
+  s+='</g>';
+  return s;
+}
+
 export function renderArmarios(){
   if(typeof ppMigrate==='function'){ try{ ppMigrate(); }catch(e){} }
   var wrap=document.getElementById('rack');
@@ -331,7 +352,14 @@ export function renderArmarios(){
       // nombre a la izquierda, con hueco reservado
       s+='<text x="'+(X0+12)+'" y="'+baseY+'" class="cabn">'+escAttr(nm)+'<title>'+escAttr(n.nombre)+' · '+escAttr((TYPE[n.tipo]||['',''])[1])+'</title></text>';
       // tira de puertos numerados (mismo estilo que el patch)
-      s+=portStrip(X0+200, X0+W-84, y+2, hh-4, n.id);
+      var _dk=(n.disks||[]).filter(Boolean);
+      var _bays=Math.max(parseInt(n.bays,10)||0,_dk.length);
+      var _res=0;
+      if(_bays){
+        _res=Math.min(_bays,10)*7+8;
+        s+=diskStrip(X0+W-84-_res+4, X0+W-84, y+3, hh-6, n);
+      }
+      s+=portStrip(X0+200, X0+W-84-_res, y+2, hh-4, n.id);
       // altura y quitar, en el margen derecho
       s+='<text class="armu" data-hu="'+idx+'" x="'+(X0+W-70)+'" y="'+baseY+'" title="Altura en U. Clic para cambiarla.">'+h+'U</text>';
       s+='<text class="cabxx" data-del="'+idx+'" x="'+(X0+W-14)+'" y="'+baseY+'" text-anchor="end" title="Quitar">✕</text>';

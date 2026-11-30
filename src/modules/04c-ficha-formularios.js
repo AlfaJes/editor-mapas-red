@@ -111,9 +111,7 @@ export const TYPEF={
   {k:'firmware',l:'Firmware',ph:'6.6.55'}
  ],
  nas:[
-  {k:'bahias',l:'Nº de bahías',ph:'2'},
-  {k:'hdd',l:'Almacenamiento',ph:'2 × 8 TB'},
-  {k:'raid',l:'RAID',type:'select',opts:['','RAID 0','RAID 1','RAID 5','RAID 6','JBOD']},
+  {k:'hdd',l:'Almacenamiento (resumen)',ph:'2 × 8 TB'},
   {k:'protocolos',l:'Protocolos',type:'chips',opts:['SMB/CIFS','NFS','AFP','iSCSI','FTP','Time Machine']},
   {k:'firmware',l:'Firmware',ph:'QTS 5.1'}
  ],
@@ -802,7 +800,7 @@ export function fmtGB(g){
 }
 // capacidad util segun el RAID
 export function raidUsable(disks,raid,bays){
-  var ds=(disks||[]).filter(function(d){return d.st!=='repuesto';});
+  var ds=(disks||[]).filter(function(d){return d.st!=='repuesto'&&d.st!=='fallo';});
   var n=ds.length; if(!n)return 0;
   var sizes=ds.map(function(d){return capGB(d.cap);}).filter(function(x){return x>0;});
   if(!sizes.length)return 0;

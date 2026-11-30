@@ -164,6 +164,12 @@ export function normDoc(d){
   d.colors=d.colors||{}; d.estyle=d.estyle||'curvo'; d.zpos=d.zpos||[];
   d.nodes=d.nodes||[]; d.edges=d.edges||[]; d.redes=d.redes||[]; d.racks=d.racks||[];
   d.zparent=d.zparent||{}; d.zonasExtra=d.zonasExtra||[]; d.notes=d.notes||[]; d.arrows=d.arrows||[];
+  // discos: los campos antiguos (bahias / raid 'RAID 5') pasan al modelo nuevo
+  d.nodes.forEach(function(n){
+    if(!n||typeof n!=='object')return;
+    if(!n.bays&&n.bahias)n.bays=n.bahias;
+    if(n.raid)n.raid=String(n.raid).replace(/^RAID\s*/i,'').trim();
+  });
   d.title=d.title||DATA.titulo||'Mapa de red'; d.sub=d.sub||DATA.sub||''; d.savedAt=d.savedAt||'';
   return d;
 }

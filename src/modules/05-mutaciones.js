@@ -34,6 +34,7 @@ export function saveEdit(id){
   save(); rebuild(); rebuildUI();
   try{ ensureZoneBoxes(); }catch(e){}
   if(S.nodes.some(x=>x.zona&&x.zona!=='Sin zona'&&!ZBOX.find(b=>b.z===x.zona)))layout();
+  state.editing=null;
   render(); renderList(); showDetail();
 }
 export function openModal(zona){
