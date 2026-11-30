@@ -25,19 +25,12 @@ svg.addEventListener('mousedown',e=>{
     if(sb){sb.setAttribute('x',wx);sb.setAttribute('y',wy);sb.setAttribute('width',0);sb.setAttribute('height',0);sb.style.display='';}
     svg.classList.add('pan'); return;
   }
-  const ehEl=e.target.closest?e.target.closest('.eh,.ehadd'):null;
+  const ehEl=e.target.closest?e.target.closest('.eh'):null;
   if(ehEl){const pp=ehEl.dataset.e.split('|');
     const ed=S.doc.edges.find(x=>(x.s===pp[0]&&x.t===pp[1])||(x.s===pp[1]&&x.t===pp[0]));
     if(ed){
       ed.pts=Array.isArray(ed.pts)?ed.pts:[];
-      let idx=0;
-      if(ehEl.classList.contains('ehadd')){
-        if(ed.pts.length>=12){ alert('M\u00e1ximo 12 puntos por cable. Arrastra o junta los que ya hay.'); return; }
-        idx=parseInt(ehEl.dataset.mi)||0;
-        ed.pts.splice(idx,0,[sn(parseFloat(ehEl.getAttribute('cx'))),sn(parseFloat(ehEl.getAttribute('cy')))]);
-      } else {
-        idx=parseInt(ehEl.dataset.i); if(isNaN(idx))idx=0;
-      }
+      let idx=parseInt(ehEl.dataset.i); if(isNaN(idx))idx=0;
       bh={e:ed,i:idx}; svg.classList.add('pan');
     }
     return;}
@@ -296,4 +289,18 @@ window.addEventListener('mouseup',function(){
     if(S.zdrag){ S.zdrag=null; svg.classList.remove('pan'); }
     if(S.pan){ S.pan=null; svg.classList.remove('pan'); }
   }catch(e){}
+});
+
+// doble clic en el punto azul intermedio: anade un codo sin arrastrar nada
+svg.addEventListener('dblclick',function(ev){
+  var h=ev.target.closest?ev.target.closest('.ehadd'):null;
+  if(!h)return;
+  var pp=String(h.dataset.e||'').split('|');
+  var ed=S.doc.edges.find(function(x){return (x.s===pp[0]&&x.t===pp[1])||(x.s===pp[1]&&x.t===pp[0]);});
+  if(!ed)return;
+  ed.pts=Array.isArray(ed.pts)?ed.pts:[];
+  if(ed.pts.length>=12){ alert('Maximo 12 puntos por cable.'); return; }
+  var i=parseInt(h.dataset.mi)||0;
+  ed.pts.splice(i,0,[sn(parseFloat(h.getAttribute('cx'))),sn(parseFloat(h.getAttribute('cy')))]);
+  snap(); save(); render(); ev.preventDefault();
 });
