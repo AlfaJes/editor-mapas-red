@@ -504,7 +504,8 @@ export function formHTML(n){
       <button type="button" class="btn mini" id="e_dkadd">＋ Añadir disco</button>
       <div class="row3">
         <div class="fld"><label>Nº de bahías</label><input id="e_bays" type="number" min="1" max="60" value="${n.bays||''}" placeholder="auto"></div>
-        <div class="fld"><label>RAID</label><select id="e_raid">${['','0','1','5','6','10','JBOD','SHR'].map(function(r){return '<option value="'+r+'"'+((String(n.raid||'')===r)?' selected':'')+'>'+(r===''?'— sin RAID —':(r==='JBOD'||r==='SHR'?r:'RAID '+r))+'</option>';}).join('')}</select></div>
+        <div class="fld"><label>Discos por grupo</label><input id="e_gsize" type="number" min="2" max="16" value="${n.gsize||''}" placeholder="auto"></div>
+        <div class="fld"><label>RAID</label><select id="e_raid">${RAIDOPTS.map(function(o){return '<option value="'+o[0]+'"'+((String(n.raid||'')===o[0])?' selected':'')+'>'+o[1]+'</option>';}).join('')}</select></div>
       </div>
       <div class="iphelp">Sirve para <b>servidores y NAS</b>: discos instalados, bahías libres, tipo de RAID y capacidad útil calculada.</div>
     </div>
@@ -758,7 +759,34 @@ export function showDetail(){
 }
 
 // ---------- discos y RAID (servidores y NAS) ----------
-export const RAIDS=['','0','1','5','6','10','JBOD','SHR'];
+export const RAIDOPTS=[
+  ['','— sin RAID —'],
+  ['0','RAID 0 · striping'],
+  ['1','RAID 1 · espejo'],
+  ['4','RAID 4 · paridad dedicada'],
+  ['5','RAID 5 · paridad distribuida'],
+  ['6','RAID 6 · doble paridad'],
+  ['10','RAID 10 · 1+0 (espejo + stripe)'],
+  ['01','RAID 01 · 0+1 (stripe + espejo)'],
+  ['1E','RAID 1E · espejo distribuido'],
+  ['3','RAID 3 · paridad byte a byte'],
+  ['30','RAID 30 · 3+0'],
+  ['50','RAID 50 · 5+0'],
+  ['60','RAID 60 · 6+0'],
+  ['JBOD','JBOD / linear (sin RAID)'],
+  ['SPAN','SPAN / concatenado'],
+  ['SHR','SHR (Synology)'],
+  ['SHR2','SHR-2 (Synology, doble)'],
+  ['Z1','RAIDZ1 (ZFS)'],
+  ['Z2','RAIDZ2 (ZFS)'],
+  ['Z3','RAIDZ3 (ZFS)']
+];
+export const RAIDS=RAIDOPTS.map(function(x){return x[0];});
+export function raidLabel(r){
+  var k=String(r||'');
+  var f=RAIDOPTS.filter(function(x){return x[0]===k;})[0];
+  return f?f[1]:(k||'sin RAID');
+}
 export const DTIPOS=['HDD','SSD','NVMe','SAS','eMMC'];
 export const DSTATS=['ok','repuesto','fallo'];
 function dRowHTML(d){
@@ -803,20 +831,35 @@ export function fmtGB(g){
   return Math.round(g)+' GB';
 }
 // capacidad util segun el RAID
-export function raidUsable(disks,raid,bays){
+export function raidUsable(disks,raid,bays,gsize){
   var ds=(disks||[]).filter(function(d){return d.st!=='repuesto'&&d.st!=='fallo';});
   var n=ds.length; if(!n)return 0;
   var sizes=ds.map(function(d){return capGB(d.cap);}).filter(function(x){return x>0;});
   if(!sizes.length)return 0;
   var min=Math.min.apply(null,sizes);
   var tot=sizes.reduce(function(a,b){return a+b;},0);
-  var r=String(raid||'');
-  if(r==='1')return min;
-  if(r==='5')return n>1?min*(n-1):tot;
-  if(r==='6')return n>2?min*(n-2):tot;
-  if(r==='10')return n>1?min*Math.floor(n/2):tot;
-  if(r==='SHR')return n>1?min*(n-1):tot;
-  return tot; // '', 0, JBOD
+  var r=String(raid||'').toUpperCase();
+  var g=parseInt(gsize,10)||0;
+  function grp(def){ var gg=g||def; return gg<2?def:gg; }
+  switch(r){
+    case '1':   return min;
+    case '1E':  return Math.floor(n/2)*min || tot;
+    case '10':
+    case '01':  { var g1=grp(2); var gr=Math.floor(n/g1); return gr?gr*min:tot; }
+    case '4':
+    case '5':
+    case '3':
+    case 'SHR':
+    case 'Z1':  return n>1?min*(n-1):tot;
+    case '6':
+    case 'SHR2':
+    case 'Z2':  return n>2?min*(n-2):tot;
+    case 'Z3':  return n>3?min*(n-3):tot;
+    case '30':  { var g3=grp(3); var q3=Math.floor(n/g3); return q3?q3*(g3-1)*min:(n>1?min*(n-1):tot); }
+    case '50':  { var g5=grp(4); var q5=Math.floor(n/g5); return q5?q5*(g5-1)*min:(n>1?min*(n-1):tot); }
+    case '60':  { var g6=grp(4); var q6=Math.floor(n/g6); return q6?q6*(g6-2)*min:(n>2?min*(n-2):tot); }
+    default:    return tot; // '', 0, JBOD, SPAN
+  }
 }
 export function diskSummaryHTML(n){
   var ds=(n&&n.disks)||[];
@@ -824,7 +867,12 @@ export function diskSummaryHTML(n){
   if(!ds.length&&!raid)return '';
   var bays=parseInt(n.bays,10)||ds.length;
   var raw=ds.reduce(function(a,d){return a+capGB(d.cap);},0);
-  var use=raidUsable(ds,raid,bays);
+  var gs=parseInt(n.gsize,10)||0;
+  var use=raidUsable(ds,raid,bays,gs);
+  var _ok=ds.filter(function(d){return d.st!=='repuesto'&&d.st!=='fallo';}).length;
+  var _defg={ '10':2,'01':2,'30':3,'50':4,'60':4 }[raid]||0;
+  var _orph=0;
+  if(_defg){ var _g=gs||_defg; if(_g>=2){ _orph=_ok-Math.floor(_ok/_g)*_g; } }
   var tipos={}; ds.forEach(function(d){ tipos[d.t]=(tipos[d.t]||0)+1; });
   var tdesc=Object.keys(tipos).map(function(t){return tipos[t]+'× '+t;}).join(' + ');
   var fallos=ds.filter(function(d){return d.st==='fallo';}).length;
@@ -832,7 +880,7 @@ export function diskSummaryHTML(n){
   var h='<div class="hist"><h4>DISCOS Y ALMACENAMIENTO</h4>'+
     '<div class="diskbox">'+
       '<div class="dline"><b>'+ds.length+'</b> disco'+(ds.length===1?'':'s')+' de <b>'+bays+'</b> bahía'+(bays===1?'':'s')+(tdesc?' · '+tdesc:'')+'</div>'+
-      '<div class="dline">RAID: <b>'+(raid||'sin RAID')+'</b>'+(use?' · útil <b>'+fmtGB(use)+'</b>':'')+(raw?' de '+fmtGB(raw)+' brutos':'')+'</div>'+
+      '<div class="dline">RAID: <b>'+escAttr(raidLabel(raid))+'</b>'+((raid==='10'||raid==='01'||raid==='30'||raid==='50'||raid==='60')?' · grupos de <b>'+(gs||({ '10':2,'01':2,'30':3,'50':4,'60':4 }[raid]))+'</b>':'')+(use?' · útil <b>'+fmtGB(use)+'</b>':'')+(raw?' de '+fmtGB(raw)+' brutos':'')+(_orph?' · <span class="bad">'+_orph+' disco'+(_orph===1?'':'s')+' sin grupo</span>':'')+'</div>'+
       (fallos?'<div class="dline bad">⚠ '+fallos+' disco'+(fallos===1?'':'s')+' con fallo</div>':'')+
       (rep?'<div class="dline">'+rep+' de repuesto (no cuentan para el RAID)</div>':'')+
       (ds.length?ds.map(function(d,i){
