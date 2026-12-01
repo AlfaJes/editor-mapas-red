@@ -28,6 +28,11 @@ export function saveEdit(id){
   const _u=document.getElementById('e_u'); if(_u){ var uv=parseInt(_u.value); if(uv>0)n.u=uv; else delete n.u; }
   const pr=readPorts('e'); if(pr){n.ports=pr;n.puertos=String(pr.length);}
   const nics=nicsRead('e_nics'); if(nics.length)n.nics=nics; else delete n.nics;
+  // las IPs de los adaptadores mandan: la lista del equipo se reconstruye con ellas
+  if(nics.length){
+    var _aips=[]; nics.forEach(function(v){ (v.addr||[]).forEach(function(a){ if(a&&a.ip)_aips.push(a.ip.trim()); }); });
+    if(_aips.length){ var _seen={}; n.ip=_aips.filter(function(x){ if(!x||_seen[x])return false; _seen[x]=1; return true; }); }
+  }
   const dks=disksRead('e_disks'); if(dks.length)n.disks=dks; else delete n.disks;
   const _bays=g('e_bays'); if(_bays)n.bays=_bays; else delete n.bays;
   const _raid=g('e_raid'); if(_raid)n.raid=_raid; else delete n.raid;

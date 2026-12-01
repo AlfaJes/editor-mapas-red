@@ -585,3 +585,9 @@ header{grid-column:1/-1;display:flex;flex-direction:column;gap:0;padding:0;align
 .lrow2 .lcol{width:26px;height:24px;padding:0;border:1px solid #26374f;border-radius:5px;background:none}
 .lrow2 .lnm{background:#0c1626;border:1px solid #26374f;border-radius:6px;color:#dbe9ff;font:inherit;font-size:12px;padding:4px 7px}
 .lcnt{text-align:center;color:#7d93b3;font-size:11px}
+
+/* x de borrar fila IP/dominio: area de pulsación cómoda */
+.naddr .na-del{width:22px;height:22px;line-height:1;display:inline-flex;align-items:center;
+  justify-content:center;pointer-events:auto;cursor:pointer;z-index:2;position:relative}
+.naddr .na-del:hover{background:#3a1f28;color:#ff9aa8;border-color:#7a3140}
+.nicrow.dirty{border-color:#3f6ea8}

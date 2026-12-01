@@ -98,20 +98,7 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(t&&t.classList&&t.classList.contains('na-del')){
-    var ar=t.closest('.naddr'); var nb=ar&&ar.parentNode;
-    if(ar&&nb){
-      // quitar la IP tambien de la lista "DIRECCIONES IP" del equipo
-      var ipEl=ar.querySelector('.na-ip'), ipv=ipEl?String(ipEl.value||'').trim():'';
-      if(ipv){
-        var boxIP=document.getElementById('e_ip')||document.getElementById('m_ip');
-        if(boxIP){
-          boxIP.value=String(boxIP.value||'').split(/\n|,/).map(function(s){return s.trim();})
-            .filter(function(s){return s&&s!==ipv;}).join('\n');
-        }
-      }
-      ar.remove();
-      if(!nb.querySelector('.naddr')){ var d3=document.createElement('div'); d3.innerHTML=addrRowHTML({}); nb.appendChild(d3.firstElementChild); }
-    }
+    delAddrRow(t);
     return;
   }
 });
@@ -271,3 +258,57 @@ export function renderLegend(){
       rebuildUI(); render(); renderList(); };
   });
 }
+
+// borra una fila IP/dominio del adaptador (lee los datos del panel real y lo repinta)
+export function delAddrRow(btn){
+  var box=document.getElementById('e_nics')||document.getElementById('m_nics');
+  if(!box)return;
+  var ar=btn.closest?btn.closest('.naddr'):null;
+  if(!ar)return;
+  var ipEl=ar.querySelector('.na-ip'), ipv=ipEl?String(ipEl.value||'').trim():'';
+  // indice del adaptador y de la fila dentro del panel real
+  var nicRows=Array.prototype.slice.call(box.querySelectorAll('.nicrow'));
+  var nicIdx=-1, addrIdx=-1;
+  for(var i=0;i<nicRows.length;i++){
+    var rs=Array.prototype.slice.call(nicRows[i].querySelectorAll('.naddr'));
+    var j=rs.indexOf(ar);
+    if(j>=0){ nicIdx=i; addrIdx=j; break; }
+  }
+  // si el boton venia de una copia, se busca por IP
+  if(nicIdx<0 && ipv){
+    for(var k=0;k<nicRows.length;k++){
+      var rs2=Array.prototype.slice.call(nicRows[k].querySelectorAll('.naddr'));
+      var m=rs2.findIndex(function(r){var q=r.querySelector('.na-ip');return q&&String(q.value||'').trim()===ipv;});
+      if(m>=0){ nicIdx=k; addrIdx=m; break; }
+    }
+  }
+  if(nicIdx<0||addrIdx<0)return;
+  // datos actuales del panel
+  var data=Array.prototype.slice.call(box.querySelectorAll('.nicrow')).map(function(r){
+    function v(c){var e=r.querySelector(c);return e?String(e.value||'').trim():'';}
+    var addr=Array.prototype.slice.call(r.querySelectorAll('.naddr')).map(function(a){
+      var ii=a.querySelector('.na-ip'),dd=a.querySelector('.na-dom');
+      return {ip:ii?String(ii.value||'').trim():'',dom:dd?String(dd.value||'').trim():''};
+    });
+    return {n:v('.nc-n'),k:v('.nc-k'),m:v('.nc-m'),vlan:v('.nc-v'),mac:v('.nc-mac'),host:v('.nc-h'),addr:addr};
+  });
+  data[nicIdx].addr.splice(addrIdx,1);
+  if(!data[nicIdx].addr.length)data[nicIdx].addr=[{ip:'',dom:''}];
+  box.innerHTML=nicsHTML(data.map(function(x){
+    return {n:x.n,k:x.k,m:x.m,vlan:x.vlan,mac:x.mac,host:x.host,addr:x.addr,
+            ips:x.addr.map(function(a){return a.ip;}).filter(Boolean),
+            doms:x.addr.map(function(a){return a.dom;}).filter(Boolean)};
+  }));
+  // la IP tambien sale de la lista del equipo
+  if(ipv){
+    var boxIP=document.getElementById('e_ip')||document.getElementById('m_ip');
+    if(boxIP){
+      boxIP.value=String(boxIP.value||'').split(/\n|,/).map(function(s2){return s2.trim();})
+        .filter(function(s2){return s2&&s2!==ipv;}).join('\n');
+    }
+  }
+}
+document.addEventListener('pointerdown',function(ev){
+  var t=ev.target;
+  if(t&&t.classList&&t.classList.contains('na-del')){ ev.preventDefault(); delAddrRow(t); }
+},true);
